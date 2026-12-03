@@ -19,7 +19,9 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
-        compileSdk = AndroidCompileSdk
+        compileSdk {
+            version = release(AndroidCompileSdk) { minorApiLevel = AndroidCompileSdkMinor }
+        }
 
         defaultConfig.apply {
             minSdk = AndroidMinSdk
@@ -41,7 +43,9 @@ internal fun Project.configureKotlinMultiplatformAndroidLibrary(
     configuration: AndroidLibraryTargetConfiguration,
 ) {
     androidLibraryExtension.apply {
-        compileSdk = AndroidCompileSdk
+        compileSdk {
+            version = release(AndroidCompileSdk) { minorApiLevel = AndroidCompileSdkMinor }
+        }
         minSdk = AndroidMinSdk
 
         namespace = configuration.namespace
