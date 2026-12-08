@@ -33,6 +33,7 @@ dependencies {
     implementation(embarrasdfPluginLibs.kotlin.serialization.plugin)
     implementation(embarrasdfPluginLibs.ksp.gradle.plugin)
     implementation(embarrasdfPluginLibs.room.gradle.plugin)
+    implementation(embarrasdfPluginLibs.room3.gradle.plugin)
     implementation(embarrasdfPluginLibs.shipkit.autoversion.plugin)
     implementation(embarrasdfPluginLibs.shipkit.changelog.plugin)
     implementation(embarrasdfPluginLibs.maven.publish.plugin)
@@ -133,6 +134,10 @@ gradlePlugin {
         register("kotlinMultiplatformLibrary") {
             id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.library"
             implementationClass = "KotlinMultiplatformLibraryConventionPlugin"
+        }
+        register("kotlinMultiplatformRoom") {
+            id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.room"
+            implementationClass = "KotlinMultiplatformRoomConventionPlugin"
         }
         register("kotlinSerialization") {
             id = "com.embarrasdf.gradle.plugin.kotlin.serialization"
