@@ -32,7 +32,7 @@ dependencies {
     implementation(embarrasdfPluginLibs.kotlin.multiplatform.plugin)
     implementation(embarrasdfPluginLibs.kotlin.serialization.plugin)
     implementation(embarrasdfPluginLibs.ksp.gradle.plugin)
-    implementation(embarrasdfPluginLibs.room.gradle.plugin)
+    implementation(embarrasdfPluginLibs.room3.gradle.plugin)
     implementation(embarrasdfPluginLibs.shipkit.autoversion.plugin)
     implementation(embarrasdfPluginLibs.shipkit.changelog.plugin)
     implementation(embarrasdfPluginLibs.maven.publish.plugin)
@@ -106,10 +106,6 @@ gradlePlugin {
             id = "com.embarrasdf.gradle.plugin.android.test"
             implementationClass = "AndroidTestConventionPlugin"
         }
-        register("androidRoom") {
-            id = "com.embarrasdf.gradle.plugin.android.room"
-            implementationClass = "AndroidRoomConventionPlugin"
-        }
         register("composeMultiplatform") {
             id = "com.embarrasdf.gradle.plugin.compose.multiplatform"
             implementationClass = "ComposeMultiplatformConventionPlugin"
@@ -145,6 +141,10 @@ gradlePlugin {
         register("moduleUtils") {
             id = "com.embarrasdf.gradle.plugin.module.utils"
             implementationClass = "ModuleUtilsPlugin"
+        }
+        register("room") {
+            id = "com.embarrasdf.gradle.plugin.room"
+            implementationClass = "RoomConventionPlugin"
         }
         register("staticAnalysis") {
             id = "com.embarrasdf.gradle.plugin.static.analysis"
