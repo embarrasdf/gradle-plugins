@@ -77,6 +77,68 @@ class KotlinMultiplatformRoomConventionPluginTest {
         )
     }
 
+    @Test
+    fun `configures Room in an Android-only module`() {
+        writeSource(
+            "database/api/build.gradle.kts",
+            """
+            plugins {
+                id("com.embarrasdf.gradle.plugin.android.library")
+                id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+            }
+
+            android {
+                namespace = "test.database"
+            }
+
+            dependencies {
+                testImplementation(roomMultiplatform.testing)
+            }
+            """.trimIndent(),
+        )
+        writeSource(
+            "database/api/src/main/kotlin/test/database/AppDatabase.kt",
+            """
+            package test.database
+
+            import androidx.room3.Dao
+            import androidx.room3.Database
+            import androidx.room3.Entity
+            import androidx.room3.Insert
+            import androidx.room3.PrimaryKey
+            import androidx.room3.RoomDatabase
+
+            @Entity
+            data class Item(
+                @PrimaryKey val id: Long,
+                val name: String,
+            )
+
+            @Dao
+            interface ItemDao {
+                @Insert
+                suspend fun insert(item: Item)
+            }
+
+            @Database(entities = [Item::class], version = 1)
+            abstract class AppDatabase : RoomDatabase() {
+                abstract fun itemDao(): ItemDao
+            }
+            """.trimIndent(),
+        )
+
+        val result = runner(":database:api:compileDebugKotlin").build()
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":database:api:compileDebugKotlin")?.outcome, result.output)
+        val generated = File(projectDir, "database/api/build/generated/ksp/debug/kotlin/test/database")
+        assertTrue(File(generated, "AppDatabase_Impl.kt").exists(), "Expected the database in $generated")
+        assertTrue(File(generated, "ItemDao_Impl.kt").exists(), "Expected the DAO in $generated")
+        assertTrue(
+            File(projectDir, "database/api/schemas/test.database.AppDatabase/1.json").exists(),
+            "Expected the exported schema",
+        )
+    }
+
     private fun writeApiModule() {
         writeBuildFile("database/api", targets = "KotlinTarget.ANDROID, KotlinTarget.JVM")
         writeSource(

@@ -3,6 +3,7 @@ import com.embarrasdf.gradle.plugin.Libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
@@ -12,9 +13,12 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 private val BundledSqliteSourceSets = setOf("androidMain", "jvmMain", "iosMain")
 private const val WebSqliteSourceSet = "wasmJsMain"
 
+private const val KotlinMultiplatformPlugin = "org.jetbrains.kotlin.multiplatform"
+private val AndroidPlugins = listOf("com.android.application", "com.android.library")
+
 /**
  * Configures Room 3 (`androidx.room3`) in a Kotlin Multiplatform module, for every target
- * the module enables, the web included.
+ * the module enables, the web included. It also configures Android-only modules: see below.
  *
  * Apply it after `com.embarrasdf.gradle.plugin.kotlin.multiplatform.library`:
  * ```kotlin
@@ -72,6 +76,31 @@ private const val WebSqliteSourceSet = "wasmJsMain"
  *   See https://developer.android.com/jetpack/androidx/releases/room3#3.0.0-alpha01 and
  *   https://github.com/danysantiago/room-web-demo.
  *
+ * ## Android-only modules
+ * In a module that applies `com.android.application` or `com.android.library` without Kotlin
+ * Multiplatform, it adds `room3-runtime` and the bundled SQLite driver to `implementation`, and
+ * the Room compiler to `ksp`:
+ * ```kotlin
+ * plugins {
+ *     id("com.embarrasdf.gradle.plugin.android.library")
+ *     id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+ * }
+ * ```
+ *
+ * ## Versions
+ * The module can read the Room and SQLite versions this plugin uses from the
+ * `roomMultiplatform` extension, for artifacts the plugin doesn't add:
+ * ```kotlin
+ * kotlin {
+ *     sourceSets.commonTest.dependencies {
+ *         implementation(roomMultiplatform.testing)
+ *     }
+ *     sourceSets.androidMain.dependencies {
+ *         implementation("androidx.room3:room3-paging:${roomMultiplatform.version}")
+ *     }
+ * }
+ * ```
+ *
  * ## Entities and DAOs in another module
  * A `@Database` can list entities and DAOs that a dependency module declares, such as a
  * `:database:api` module used by a `:database:impl` module. Both modules apply this plugin.
@@ -85,6 +114,7 @@ class KotlinMultiplatformRoomConventionPlugin : Plugin<Project> {
             apply("androidx.room3")
             apply("com.google.devtools.ksp")
         }
+        extensions.create("roomMultiplatform", RoomMultiplatformExtension::class.java)
 
         extensions.configure<RoomExtension> {
             // The schemas directory contains a schema file for each version of the Room database.
@@ -93,13 +123,20 @@ class KotlinMultiplatformRoomConventionPlugin : Plugin<Project> {
             schemaDirectory("$projectDir/schemas")
         }
 
-        pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
-            configureRoom(extensions.getByType<KotlinMultiplatformExtension>())
+        pluginManager.withPlugin(KotlinMultiplatformPlugin) {
+            configureMultiplatformRoom(extensions.getByType<KotlinMultiplatformExtension>())
+        }
+        // AGP 9 doesn't let these share a module with Kotlin Multiplatform, which uses
+        // com.android.kotlin.multiplatform.library instead, so these are Android-only modules.
+        AndroidPlugins.forEach { androidPlugin ->
+            pluginManager.withPlugin(androidPlugin) {
+                configureAndroidRoom()
+            }
         }
     }
 }
 
-private fun Project.configureRoom(kotlin: KotlinMultiplatformExtension) {
+private fun Project.configureMultiplatformRoom(kotlin: KotlinMultiplatformExtension) {
     kotlin.sourceSets.named("commonMain") {
         dependencies {
             api(Libs.room3Runtime)
@@ -126,4 +163,28 @@ private fun Project.configureRoom(kotlin: KotlinMultiplatformExtension) {
             dependencies.add(project.dependencies.create(Libs.room3Compiler))
         }
     }
+}
+
+private fun Project.configureAndroidRoom() {
+    dependencies {
+        "implementation"(Libs.room3Runtime)
+        "implementation"(Libs.sqliteBundled)
+        "ksp"(Libs.room3Compiler)
+    }
+}
+
+/**
+ * The Room and SQLite artifacts [KotlinMultiplatformRoomConventionPlugin] uses, at the versions
+ * it uses, as `roomMultiplatform` in the module.
+ */
+open class RoomMultiplatformExtension {
+    /** The Room version, for Room artifacts not listed here, in group `androidx.room3`. */
+    val version: String = Libs.room3Runtime.substringAfterLast(':')
+
+    val runtime: String = Libs.room3Runtime
+    val compiler: String = Libs.room3Compiler
+    val testing: String = Libs.room3Testing
+
+    val sqliteBundled: String = Libs.sqliteBundled
+    val sqliteWeb: String = Libs.sqliteWeb
 }
