@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
-class KotlinMultiplatformRoomConventionPluginTest {
+class RoomConventionPluginTest {
 
     @TempDir
     lateinit var projectDir: File
@@ -84,7 +84,7 @@ class KotlinMultiplatformRoomConventionPluginTest {
             """
             plugins {
                 id("com.embarrasdf.gradle.plugin.android.library")
-                id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+                id("com.embarrasdf.gradle.plugin.room")
             }
 
             android {
@@ -253,7 +253,7 @@ class KotlinMultiplatformRoomConventionPluginTest {
             """
             plugins {
                 id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.library")
-                id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+                id("com.embarrasdf.gradle.plugin.room")
             }
 
             libraryTargets(

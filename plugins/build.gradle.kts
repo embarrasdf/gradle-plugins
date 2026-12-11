@@ -130,10 +130,6 @@ gradlePlugin {
             id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.library"
             implementationClass = "KotlinMultiplatformLibraryConventionPlugin"
         }
-        register("kotlinMultiplatformRoom") {
-            id = "com.embarrasdf.gradle.plugin.kotlin.multiplatform.room"
-            implementationClass = "KotlinMultiplatformRoomConventionPlugin"
-        }
         register("kotlinSerialization") {
             id = "com.embarrasdf.gradle.plugin.kotlin.serialization"
             implementationClass = "KotlinSerializationConventionPlugin"
@@ -145,6 +141,10 @@ gradlePlugin {
         register("moduleUtils") {
             id = "com.embarrasdf.gradle.plugin.module.utils"
             implementationClass = "ModuleUtilsPlugin"
+        }
+        register("room") {
+            id = "com.embarrasdf.gradle.plugin.room"
+            implementationClass = "RoomConventionPlugin"
         }
         register("staticAnalysis") {
             id = "com.embarrasdf.gradle.plugin.static.analysis"

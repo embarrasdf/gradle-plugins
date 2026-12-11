@@ -18,13 +18,13 @@ private val AndroidPlugins = listOf("com.android.application", "com.android.libr
 
 /**
  * Configures Room 3 (`androidx.room3`) in a Kotlin Multiplatform module, for every target
- * the module enables, the web included. It also configures Android-only modules: see below.
+ * the module enables, the web included, or in an Android-only module.
  *
  * Apply it after `com.embarrasdf.gradle.plugin.kotlin.multiplatform.library`:
  * ```kotlin
  * plugins {
  *     id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.library")
- *     id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+ *     id("com.embarrasdf.gradle.plugin.room")
  * }
  *
  * kotlin {
@@ -83,7 +83,7 @@ private val AndroidPlugins = listOf("com.android.application", "com.android.libr
  * ```kotlin
  * plugins {
  *     id("com.embarrasdf.gradle.plugin.android.library")
- *     id("com.embarrasdf.gradle.plugin.kotlin.multiplatform.room")
+ *     id("com.embarrasdf.gradle.plugin.room")
  * }
  * ```
  *
@@ -108,7 +108,7 @@ private val AndroidPlugins = listOf("com.android.application", "com.android.libr
  * every target. The dependency module only needs the Room annotations, and KSP generates nothing
  * in it.
  */
-class KotlinMultiplatformRoomConventionPlugin : Plugin<Project> {
+class RoomConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         with(pluginManager) {
             apply("androidx.room3")
@@ -174,7 +174,7 @@ private fun Project.configureAndroidRoom() {
 }
 
 /**
- * The Room and SQLite artifacts [KotlinMultiplatformRoomConventionPlugin] uses, at the versions
+ * The Room and SQLite artifacts [RoomConventionPlugin] uses, at the versions
  * it uses, as `roomMultiplatform` in the module.
  */
 open class RoomMultiplatformExtension {
