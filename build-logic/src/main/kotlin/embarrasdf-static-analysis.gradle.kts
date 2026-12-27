@@ -21,8 +21,9 @@ dependencies {
     detektPlugins(catalog.findLibrary("compose-rules-detekt").get())
 }
 
-val buildDir = layout.buildDirectory.get().asFile
 tasks.withType<Detekt>().configureEach {
+    // Local, because the configuration cache can't store a reference to this script.
+    val buildDir = project.layout.buildDirectory.get().asFile
     // Type-resolved tasks also see generated sources, like the generated Libs object, which sit
     // under the build directory as separate source roots.
     exclude { it.file.startsWith(buildDir) }

@@ -1,36 +1,21 @@
 import org.gradle.api.DefaultTask
-import org.gradle.api.artifacts.VersionCatalog
-import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.tasks.InputFile
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
+import java.io.Serializable
 
 abstract class GenerateLibsTask : DefaultTask() {
 
-    @get:InputFile
-    abstract val tomlFile: RegularFileProperty
+    @get:Input
+    abstract val libraries: ListProperty<Library>
 
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
     @TaskAction
     fun generate() {
-        val catalogs = project.extensions.getByType(VersionCatalogsExtension::class.java)
-        val libs = catalogs.find("libs").get()
-
-        val libraries = libs.libraryAliases.mapNotNull { alias ->
-            libs.findLibrary(alias).orElse(null)?.let { provider ->
-                val dep = provider.get()
-                Library(
-                    alias = alias,
-                    group = dep.module.group,
-                    artifact = dep.module.name,
-                    version = dep.versionConstraint.requiredVersion,
-                )
-            }
-        }
-
         val kotlinCode = buildString {
             appendLine("package com.embarrasdf.gradle.plugin")
             appendLine()
@@ -45,7 +30,7 @@ abstract class GenerateLibsTask : DefaultTask() {
             appendLine()
 
             // Generate flat properties
-            libraries.sortedBy { it.alias }.forEach { lib ->
+            libraries.get().sortedBy { it.alias }.forEach { lib ->
                 val propName = toCamelCase(lib.alias)
                 val versionPart = if (lib.version.isNotEmpty()) "\"${lib.version}\"" else "\"\""
                 appendLine("    val $propName = dependency(\"${lib.group}\", \"${lib.artifact}\", $versionPart)")
@@ -70,5 +55,5 @@ abstract class GenerateLibsTask : DefaultTask() {
         val group: String,
         val artifact: String,
         val version: String,
-    )
+    ) : Serializable
 }
