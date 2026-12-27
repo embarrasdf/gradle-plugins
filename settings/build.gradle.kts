@@ -31,6 +31,13 @@ dependencies {
 }
 
 tasks {
+    processResources {
+        // This repo's own daemon JVM criteria are the ones every repo gets.
+        from(rootProject.file("gradle/gradle-daemon-jvm.properties")) {
+            into("com/embarrasdf/gradle/plugin/settings")
+        }
+    }
+
     validatePlugins {
         enableStricterValidation = true
         failOnWarning = true
@@ -38,6 +45,8 @@ tasks {
 
     test {
         useJUnitPlatform()
+        // SharedPropertiesTest checks this repo's own copy.
+        inputs.file(rootProject.file("gradle.properties")).withPathSensitivity(PathSensitivity.NONE)
     }
 }
 
