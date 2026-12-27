@@ -14,27 +14,31 @@ const val WarmCachesTaskName = "embarrasdfWarmCaches"
 // release unit tests and the Android `test` aggregate are left out on purpose.
 private val JvmTestTaskNames = setOf("test", "jvmTest", "testDebugUnitTest", "testAndroidHostTest")
 private val WebTestTaskNames = setOf("wasmJsBrowserTest")
-private val AppleTestTaskNames = setOf("iosSimulatorArm64Test")
+private val AppleTestTaskNames = setOf("iosSimulatorArm64Test", "macosArm64Test")
 
 /**
  * Registers [TestTaskName], which runs the tests a Linux machine can run, [AppleTestTaskName],
- * which runs the iOS simulator tests, and [WarmCachesTaskName], which builds everything those
- * Linux tests need without running them.
+ * which runs the Apple simulator/host tests, and [WarmCachesTaskName], which builds everything
+ * those Linux tests need without running them.
  */
 internal fun Project.registerTestTasks() {
     if (TestTaskName in tasks.names) return
 
     val jvmTests = tasks.withType<Test>().named { name -> name in JvmTestTaskNames }
     val webTests = tasks.named { name -> name in WebTestTaskNames }
+    val hostTarget = NativeHostTarget.current()
+    val linuxNativeTestName = hostTarget.takeIf { it.isLinux }?.testTaskName
+    val nativeTests = tasks.named { name -> name == linuxNativeTestName }
     tasks.register(TestTaskName) {
         group = "verification"
-        description = "Runs the JVM, Android unit and browser tests."
+        description = "Runs the JVM, Android unit, Linux native, and browser tests."
         dependsOn(jvmTests)
         dependsOn(webTests)
+        dependsOn(nativeTests)
     }
     tasks.register(AppleTestTaskName) {
         group = "verification"
-        description = "Runs the iOS simulator tests."
+        description = "Runs the iOS simulator and macOS native tests."
         dependsOn(tasks.named { name -> name in AppleTestTaskNames })
     }
     tasks.register(WarmCachesTaskName) {
@@ -42,7 +46,7 @@ internal fun Project.registerTestTasks() {
         description = "Fills the Gradle caches a session or CI run needs: builds the apps and " +
             "compiles the main and test code, without running tests."
         // What the tests depend on, but not the tests: running the browser tests needs Chrome.
-        dependsOn(Callable { (jvmTests + webTests).map { test -> test.taskDependencies } })
+        dependsOn(Callable { (jvmTests + webTests + nativeTests).map { test -> test.taskDependencies } })
     }
 }
 

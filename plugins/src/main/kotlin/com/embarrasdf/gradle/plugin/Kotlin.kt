@@ -98,6 +98,7 @@ fun Project.configureKotlin(enableAllWarningsAsErrors: Boolean = false) {
             }
 
             freeCompilerArgs.add("-Xcontext-parameters")
+            optIn.add("kotlin.time.ExperimentalTime")
 
             if (this is KotlinJvmCompilerOptions) {
                 // Target JVM 11 bytecode

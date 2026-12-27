@@ -106,6 +106,10 @@ gradlePlugin {
             id = "com.embarrasdf.gradle.plugin.android.test"
             implementationClass = "AndroidTestConventionPlugin"
         }
+        register("cliApplication") {
+            id = "com.embarrasdf.gradle.plugin.cli.application"
+            implementationClass = "CliApplicationConventionPlugin"
+        }
         register("composeMultiplatform") {
             id = "com.embarrasdf.gradle.plugin.compose.multiplatform"
             implementationClass = "ComposeMultiplatformConventionPlugin"
