@@ -25,9 +25,9 @@ one command everywhere:
 
 | Task | Runs |
 | --- | --- |
-| `embarrasdfTest` | JVM, Android unit (debug) and browser tests |
-| `embarrasdfTestApple` | iOS simulator tests |
-| `embarrasdfWarmCaches` | Builds what `embarrasdfTest` needs without running the tests, plus the Android (debug), desktop and web apps, to fill the Gradle caches for workspace images |
+| `embarrasdfTest` | JVM, Android unit (debug), Linux native, and browser tests |
+| `embarrasdfTestApple` | iOS simulator and macOS native tests |
+| `embarrasdfWarmCaches` | Builds what `embarrasdfTest` needs without running the tests, plus the Android (debug), CLI, desktop and web apps, to fill the Gradle caches for workspace images |
 | `embarrasdfRelease` | Maven Central publishing, the templated README and the GitHub release |
 | `embarrasdfFormat`, `embarrasdfFormatCheck` | ktlint fixes and checks |
 

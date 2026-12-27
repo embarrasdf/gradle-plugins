@@ -22,7 +22,23 @@ enum class KotlinTarget {
     JVM,
     IOS,
     WASM,
+    LINUX_X64,
+    LINUX_ARM64,
+    MACOS_ARM64,
 }
+
+val DefaultLibraryTargets: Set<KotlinTarget> = setOf(
+    KotlinTarget.ANDROID,
+    KotlinTarget.JVM,
+    KotlinTarget.IOS,
+    KotlinTarget.WASM,
+)
+
+val DesktopNativeTargets: Set<KotlinTarget> = setOf(
+    KotlinTarget.LINUX_X64,
+    KotlinTarget.LINUX_ARM64,
+    KotlinTarget.MACOS_ARM64,
+)
 
 /**
  * Configure a Kotlin multiplatform library project.
@@ -38,24 +54,22 @@ enum class KotlinTarget {
  * }
  * ```
  *
- * Optionally configure enabled targets via `libraryTargets`:
+ * For non-Android/non-iOS libraries (such as shared CLI/JVM models):
  * ```kotlin
  * kotlin {
  *     libraryTargets(
- *         androidNamespace = "com.embarrasdf.library",
- *         iosFrameworkBaseName = "MyLibrary",
- *         targets = setOf(KotlinTarget.ANDROID, KotlinTarget.IOS),
+ *         targets = setOf(KotlinTarget.JVM) + DesktopNativeTargets,
  *     )
- * ...
+ * }
  * ```
  *
- * or local.properties:
+ * Or override defaults via local.properties:
  * ```
  * kotlin.target.android=true
  * kotlin.target.ios=false
  * ```
  *
- * Defaults to the full set of targets if not specified.
+ * Defaults to [DefaultLibraryTargets] if not specified.
  */
 class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
@@ -63,7 +77,6 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
 
         with(pluginManager) {
             apply("org.jetbrains.kotlin.multiplatform")
-            apply("com.android.kotlin.multiplatform.library")
             apply("com.embarrasdf.gradle.plugin.format")
             apply("com.embarrasdf.gradle.plugin.static.analysis")
         }
@@ -94,30 +107,71 @@ fun Project.libraryTargets(
 }
 
 fun Project.libraryTargets(
-    androidConfiguration: AndroidLibraryTargetConfiguration,
-    iosConfiguration: IosLibraryTargetConfiguration,
+    androidConfiguration: AndroidLibraryTargetConfiguration? = null,
+    iosConfiguration: IosLibraryTargetConfiguration? = null,
     targets: Set<KotlinTarget>? = null,
 ) {
     val enabledTargets = targets ?: loadTargetsFromProperties()
 
+    if (KotlinTarget.ANDROID in enabledTargets) {
+        pluginManager.apply("com.android.kotlin.multiplatform.library")
+    }
+
     extensions.configure<KotlinMultiplatformExtension> {
         applyDefaultHierarchyTemplate()
 
+        configureAndroidAndJvmTargets(
+            enabledTargets = enabledTargets,
+            androidConfiguration = androidConfiguration,
+        )
+        configureAppleAndNativeTargets(
+            enabledTargets = enabledTargets,
+            iosConfiguration = iosConfiguration,
+        )
+        configureWebTarget(enabledTargets = enabledTargets)
+
+        sourceSets {
+            commonTest {
+                dependencies {
+                    implementation(kotlin("test"))
+                }
+            }
+        }
+    }
+}
+
+private fun Project.configureAndroidAndJvmTargets(
+    enabledTargets: Set<KotlinTarget>,
+    androidConfiguration: AndroidLibraryTargetConfiguration?,
+) {
+    extensions.configure<KotlinMultiplatformExtension> {
         if (KotlinTarget.ANDROID in enabledTargets) {
+            val config = requireNotNull(androidConfiguration) {
+                "androidConfiguration is required when KotlinTarget.ANDROID is enabled."
+            }
             val androidLibrary = (this as ExtensionAware).extensions
                 .getByType<KotlinMultiplatformAndroidLibraryExtension>()
             configureKotlinMultiplatformAndroidLibrary(
                 androidLibraryExtension = androidLibrary,
-                configuration = androidConfiguration,
+                configuration = config,
             )
         }
 
         if (KotlinTarget.JVM in enabledTargets) {
             jvm()
         }
+    }
+}
 
+private fun Project.configureAppleAndNativeTargets(
+    enabledTargets: Set<KotlinTarget>,
+    iosConfiguration: IosLibraryTargetConfiguration?,
+) {
+    extensions.configure<KotlinMultiplatformExtension> {
         if (KotlinTarget.IOS in enabledTargets) {
-            val iosFrameworkConfiguration = iosConfiguration.framework
+            val iosFrameworkConfiguration = requireNotNull(iosConfiguration) {
+                "iosConfiguration is required when KotlinTarget.IOS is enabled."
+            }.framework
             iosArm64 {
                 binaries.framework {
                     configure(iosFrameworkConfiguration)
@@ -130,22 +184,27 @@ fun Project.libraryTargets(
             }
         }
 
-        if (KotlinTarget.WASM in enabledTargets) {
-            @OptIn(ExperimentalWasmDsl::class)
-            wasmJs {
-                browser {
-                    configureBrowserTests()
-                }
-                binaries.executable()
-            }
+        if (KotlinTarget.LINUX_X64 in enabledTargets) {
+            linuxX64()
         }
+        if (KotlinTarget.LINUX_ARM64 in enabledTargets) {
+            linuxArm64()
+        }
+        if (KotlinTarget.MACOS_ARM64 in enabledTargets) {
+            macosArm64()
+        }
+    }
+}
 
-        sourceSets {
-            commonTest {
-                dependencies {
-                    implementation(kotlin("test"))
-                }
+private fun Project.configureWebTarget(enabledTargets: Set<KotlinTarget>) {
+    if (KotlinTarget.WASM !in enabledTargets) return
+    extensions.configure<KotlinMultiplatformExtension> {
+        @OptIn(ExperimentalWasmDsl::class)
+        wasmJs {
+            browser {
+                configureBrowserTests()
             }
+            binaries.executable()
         }
     }
 }
@@ -153,14 +212,14 @@ fun Project.libraryTargets(
 private fun Project.loadTargetsFromProperties(): Set<KotlinTarget> {
     val localPropsFile = rootProject.file("local.properties")
     if (!localPropsFile.exists()) {
-        return KotlinTarget.entries.toSet() // All targets enabled by default
+        return DefaultLibraryTargets
     }
 
     val localProps = java.util.Properties()
     localPropsFile.inputStream().use { localProps.load(it) }
 
-    // Start with all targets, remove explicitly disabled ones
-    return KotlinTarget.entries.toMutableSet().apply {
+    // Start with default targets, remove explicitly disabled ones
+    return DefaultLibraryTargets.toMutableSet().apply {
         if (localProps.getProperty("kotlin.target.android") == "false") remove(KotlinTarget.ANDROID)
         if (localProps.getProperty("kotlin.target.jvm") == "false") remove(KotlinTarget.JVM)
         if (localProps.getProperty("kotlin.target.ios") == "false") remove(KotlinTarget.IOS)
