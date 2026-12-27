@@ -21,12 +21,18 @@ val ktlintEditorConfig = Properties().apply {
 spotless {
     isEnforceCheck = false
     kotlin {
-        target("plugins/src/**/*.kt", "build-logic/src/**/*.kt")
+        target("plugins/src/**/*.kt", "settings/src/**/*.kt", "build-logic/src/**/*.kt")
         targetExclude("**/build/**")
         ktlint(ktlintVersion).editorConfigOverride(ktlintEditorConfig)
     }
     kotlinGradle {
-        target("*.gradle.kts", "plugins/*.gradle.kts", "build-logic/*.gradle.kts", "build-logic/src/**/*.gradle.kts")
+        target(
+            "*.gradle.kts",
+            "plugins/*.gradle.kts",
+            "settings/*.gradle.kts",
+            "build-logic/*.gradle.kts",
+            "build-logic/src/**/*.gradle.kts",
+        )
         ktlint(ktlintVersion).editorConfigOverride(ktlintEditorConfig)
     }
 }

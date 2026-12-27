@@ -12,6 +12,12 @@ plugins {
     alias(embarrasdfPluginLibs.plugins.embarrasdf.format)
 }
 
+// embarrasdfSyncGradle copies the file this generates to every repo. Keep the version the same as
+// JDK_RELEASE in devops' toolchain/versions.env, which CI and cloud sessions install.
+tasks.updateDaemonJvm {
+    languageVersion = JavaLanguageVersion.of(21)
+}
+
 tasks.named<GenerateChangelogTask>("generateChangelog") {
     previousRevision = project.extra["shipkit-auto-version.previous-tag"] as String
     githubToken = System.getenv("GITHUB_TOKEN")
