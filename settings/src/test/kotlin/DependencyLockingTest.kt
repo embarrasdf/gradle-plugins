@@ -24,17 +24,23 @@ class DependencyLockingTest {
         publish("lib", "1.1", dependency = "core" to "2.0")
 
         repoDir = File(workspaceDir, "repo").apply { mkdirs() }
-        File(repoDir, "settings.gradle.kts").writeText("""
+        File(repoDir, "settings.gradle.kts").writeText(
+            """
             plugins {
                 id("com.embarrasdf.gradle.plugin.settings")
             }
 
             rootProject.name = "repo"
-        """.trimIndent())
+            """.trimIndent(),
+        )
         writeBuildFile(libVersion = "1.0")
     }
 
-    private fun publish(name: String, version: String, dependency: Pair<String, String>? = null) {
+    private fun publish(
+        name: String,
+        version: String,
+        dependency: Pair<String, String>? = null,
+    ) {
         val dependencies = dependency?.let { (depName, depVersion) ->
             """
             <dependencies>
@@ -48,7 +54,8 @@ class DependencyLockingTest {
         }.orEmpty()
         File(mavenDir, "com/example/$name/$version").apply {
             mkdirs()
-            File(this, "$name-$version.pom").writeText("""
+            File(this, "$name-$version.pom").writeText(
+                """
                 <project>
                   <modelVersion>4.0.0</modelVersion>
                   <groupId>com.example</groupId>
@@ -57,12 +64,14 @@ class DependencyLockingTest {
                   <packaging>pom</packaging>
                   $dependencies
                 </project>
-            """.trimIndent())
+                """.trimIndent(),
+            )
         }
     }
 
     private fun writeBuildFile(libVersion: String) {
-        File(repoDir, "build.gradle.kts").writeText("""
+        File(repoDir, "build.gradle.kts").writeText(
+            """
             plugins {
                 `java-library`
             }
@@ -85,7 +94,8 @@ class DependencyLockingTest {
                 }
                 doLast { println("resolved: " + versions.get()) }
             }
-        """.trimIndent())
+            """.trimIndent(),
+        )
     }
 
     private fun enableLocking() {
@@ -116,7 +126,12 @@ class DependencyLockingTest {
 
         val lines = lockfile.readLines()
         assertTrue(lines.any { it.startsWith("com.example:lib:1.0=") && "runtimeClasspath" in it }, lockfile.readText())
-        assertTrue(lines.any { it.startsWith("com.example:core:1.0=") && "compileClasspath" in it }, lockfile.readText())
+        assertTrue(
+            lines.any {
+                it.startsWith("com.example:core:1.0=") && "compileClasspath" in it
+            },
+            lockfile.readText(),
+        )
         assertTrue(File(repoDir, "buildscript-gradle.lockfile").exists())
     }
 
