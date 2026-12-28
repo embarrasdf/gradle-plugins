@@ -30,10 +30,26 @@ one command everywhere:
 | `embarrasdfWarmCaches` | Builds what `embarrasdfTest` needs without running the tests, plus the Android (debug), CLI, desktop and web apps, to fill the Gradle caches for workspace images |
 | `embarrasdfRelease` | Maven Central publishing, the templated README and the GitHub release |
 | `embarrasdfFormat`, `embarrasdfFormatCheck` | ktlint fixes and checks |
+| `embarrasdfStaticAnalysis` | detekt, and the type-safe accessor check |
 | `embarrasdfWriteLocks` | Rewrites the lockfiles, in a repo that locks dependencies |
 
 Run from the root, a task runs in every project that has it; with a project
 path, such as `:apps:foo:androidApp:embarrasdfTest`, in that project only.
+
+## Type-safe accessors
+
+`embarrasdfStaticAnalysis` fails if a `build.gradle.kts` uses a string where Gradle generates an
+accessor, or if a build with more than one project doesn't enable `TYPESAFE_PROJECT_ACCESSORS`:
+
+| Instead of | Use |
+| --- | --- |
+| `project(":data:api")` | `projects.data.api` |
+| `targetProjectPath = ":app"` | `projects.app.path` |
+| `dependsOn(":app:cli:test")` | `dependsOn("${projects.app.cli.path}:test")` |
+| `implementation("com.example:lib:1.0")` | a version catalog accessor, such as `libs.example` |
+
+Settings files and plugin classes aren't checked, since Gradle has no accessors there. To run only
+this check, use `embarrasdfGradleAccessors`.
 
 ## Shared Gradle configuration
 
