@@ -1,4 +1,6 @@
 import com.embarrasdf.gradle.plugin.DetektConfig
+import com.embarrasdf.gradle.plugin.GradleAccessorsTask
+import com.embarrasdf.gradle.plugin.GradleAccessorsTaskName
 import com.embarrasdf.gradle.plugin.Libs
 import com.embarrasdf.gradle.plugin.StaticAnalysisReportTaskName
 import com.embarrasdf.gradle.plugin.StaticAnalysisTaskName
@@ -6,6 +8,7 @@ import com.embarrasdf.gradle.plugin.StaticAnalysisTypeResolutionProperty
 import com.embarrasdf.gradle.plugin.WriteDetektConfigTask
 import com.embarrasdf.gradle.plugin.isDetektTask
 import com.embarrasdf.gradle.plugin.isTypeResolvedDetektTask
+import com.embarrasdf.gradle.plugin.registerGradleAccessorsTask
 import com.embarrasdf.gradle.plugin.sourceDirsWithoutTypeResolution
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
@@ -18,7 +21,8 @@ import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 
 /**
- * Runs static analysis on Kotlin sources with detekt and the compose-rules rule set.
+ * Runs static analysis on Kotlin sources with detekt and the compose-rules rule set, and checks that
+ * build files use type-safe accessors.
  *
  * Applied automatically by the application and library convention plugins. Apply it to the root
  * project too, which merges every module's findings into one SARIF report:
@@ -31,6 +35,9 @@ import org.gradle.kotlin.dsl.withType
  * Tasks:
  * - `embarrasdfStaticAnalysis` fails if any module has a finding, and lists them. Run it from the
  *   root project to analyze every module.
+ * - `embarrasdfGradleAccessors` is the part of it that checks the module's `build.gradle.kts`: no
+ *   project path or dependency coordinate strings, where `projects` and version catalog accessors
+ *   do the same.
  * - `embarrasdfStaticAnalysisReport` (root project) writes the merged SARIF report to
  *   `build/reports/detekt/static-analysis.sarif`. It runs after the analysis.
  *
@@ -90,9 +97,11 @@ class StaticAnalysisConventionPlugin : Plugin<Project> {
             .getOrElse("true")
             .toBoolean()
 
+        val gradleAccessors = registerGradleAccessorsTask()
         val staticAnalysis = tasks.register(StaticAnalysisTaskName) {
             group = "verification"
             description = "Runs static analysis and fails if there are any findings."
+            dependsOn(gradleAccessors)
         }
         if (typeResolution) {
             staticAnalysis.configure {
@@ -123,7 +132,9 @@ class StaticAnalysisConventionPlugin : Plugin<Project> {
             report.configure {
                 // Read lazily: Android variant tasks are registered after this plugin applies.
                 input.from(provider { tasks.withType<Detekt>().map { it.reports.sarif.outputLocation.get() } })
+                input.from(provider { tasks.named<GradleAccessorsTask>(GradleAccessorsTaskName).get().report.get() })
             }
+            tasks.withType<GradleAccessorsTask>().configureEach { finalizedBy(report) }
             tasks.withType<Detekt>().configureEach { finalizedBy(report) }
         }
     }
