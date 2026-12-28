@@ -87,6 +87,25 @@ class TestFakesTaskTest {
     }
 
     @Test
+    fun `merges its report with detekt's`() {
+        val repositories = "repositories { mavenCentral() }"
+        write("clock/impl/build.gradle.kts", "$StaticAnalysisPlugin\n$repositories")
+        write("clock/impl/src/main/kotlin/Clock.kt", "class Clock {\n    fun stop() {}\n}\n")
+        write("clock/impl/src/test/kotlin/FakeClock.kt", "class FakeClock\n")
+
+        val result = runner(
+            ":clock:impl:embarrasdfStaticAnalysis",
+            "-Pembarrasdf.staticAnalysis.typeResolution=false",
+            "--continue",
+        ).buildAndFail()
+
+        assertEquals(TaskOutcome.SUCCESS, result.task(":embarrasdfStaticAnalysisReport")?.outcome, result.output)
+        val merged = resultUris(File(projectDir, "build/reports/detekt/static-analysis.sarif"))
+        assertTrue("clock/impl/src/test/kotlin/FakeClock.kt" in merged, merged.toString())
+        assertTrue(merged.any { it.endsWith("Clock.kt") && "/main/" in it }, merged.toString())
+    }
+
+    @Test
     fun `fails when fixtures aren't next to the module they support`() {
         writeFixtures(dependency = "projects.other")
 
