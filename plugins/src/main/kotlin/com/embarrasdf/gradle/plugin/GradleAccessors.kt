@@ -127,12 +127,12 @@ internal class AccessorAnalyzer(private val projects: Map<String, String>) {
         message: String,
         offset: Int,
     ): AccessorFinding {
-        val before = script.substring(startIndex = 0, endIndex = offset)
+        val (line, column) = script.lineAndColumn(offset)
         return AccessorFinding(
             rule = rule,
             message = message,
-            line = before.count { it == '\n' } + 1,
-            column = offset - before.lastIndexOf('\n'),
+            line = line,
+            column = column,
         )
     }
 
@@ -176,7 +176,7 @@ private fun List<ScriptToken>.isPathArgument(index: Int): Boolean {
 }
 
 /** The names in `a.b.c` right before [index]. */
-private fun List<ScriptToken>.qualifiedNameBefore(index: Int): List<String> {
+internal fun List<ScriptToken>.qualifiedNameBefore(index: Int): List<String> {
     val last = getOrNull(index - 1) as? ScriptToken.Identifier ?: return emptyList()
     val separator = getOrNull(index - 2) as? ScriptToken.Symbol
     val receiver = if (separator?.char == '.') qualifiedNameBefore(index - 2) else emptyList()
