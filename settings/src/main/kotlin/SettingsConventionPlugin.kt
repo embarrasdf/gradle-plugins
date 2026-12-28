@@ -18,6 +18,9 @@ import java.util.Properties
  *
  * Also adds `embarrasdfSyncGradle` and `embarrasdfSyncGradleCheck` to the root project, which update and
  * check the Gradle properties and daemon JVM criteria that every repo shares.
+ *
+ * With `embarrasdf.dependencyLocking=true` in gradle.properties, dependency versions are locked;
+ * see [configureDependencyLocking].
  */
 class SettingsConventionPlugin : Plugin<Settings> {
     override fun apply(settings: Settings) {
@@ -34,5 +37,6 @@ class SettingsConventionPlugin : Plugin<Settings> {
         }
 
         settings.gradle.rootProject { registerSyncGradleTasks() }
+        settings.configureDependencyLocking()
     }
 }
