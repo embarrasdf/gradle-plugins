@@ -15,6 +15,12 @@ internal sealed interface ScriptToken {
     data class Symbol(val char: Char, override val offset: Int) : ScriptToken
 }
 
+/** The line and column of [offset], both counted from 1. */
+internal fun String.lineAndColumn(offset: Int): Pair<Int, Int> {
+    val before = substring(startIndex = 0, endIndex = offset)
+    return before.count { it == '\n' } + 1 to offset - before.lastIndexOf('\n')
+}
+
 /**
  * Splits a Kotlin script into tokens, so that string literals can be told apart from comments. The
  * code inside a string's `${}` templates follows the string's own token, between braces.
