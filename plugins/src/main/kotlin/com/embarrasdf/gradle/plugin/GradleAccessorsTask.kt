@@ -1,6 +1,5 @@
 package com.embarrasdf.gradle.plugin
 
-import groovy.json.JsonOutput
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Project
@@ -57,15 +56,18 @@ abstract class GradleAccessorsTask : DefaultTask() {
         val inSettings = if (accessorsMissing.get()) listOf(AccessorsMissingFinding) else emptyList()
         val analyzer = AccessorAnalyzer(projects.get())
         val inBuildFile = buildFile.files.filter { it.isFile }.flatMap { analyzer.analyze(it.readText()) }
-        val findings = inSettings.map { SettingsFileName to it } + inBuildFile.map { buildFilePath.get() to it }
+        val findings =
+            inSettings.map { it.toSarif(SettingsFileName) } + inBuildFile.map { it.toSarif(buildFilePath.get()) }
 
-        report.get().asFile.writeText(sarif(findings))
+        report.get().asFile.writeText(
+            sarifReport(
+                tool = "embarrasdf-gradle-accessors",
+                rules = AccessorRule.entries.map { it.toSarif() },
+                findings = findings,
+            ),
+        )
         if (findings.isNotEmpty()) {
-            val list = findings.joinToString("\n") { (path, finding) ->
-                val file = rootDir.get().resolve(path)
-                "  $file:${finding.line}:${finding.column}: ${finding.message} [${finding.rule.name}]"
-            }
-            throw GradleException("Build files must use type-safe accessors:\n$list")
+            throw GradleException("Build files must use type-safe accessors:\n${findings.toConsoleList(rootDir.get())}")
         }
     }
 }
@@ -79,30 +81,15 @@ private val AccessorsMissingFinding = AccessorFinding(
     column = 1,
 )
 
-private fun sarif(findings: List<Pair<String, AccessorFinding>>): String {
-    val rules = AccessorRule.entries.map { rule ->
-        mapOf("id" to rule.id, "name" to rule.name, "shortDescription" to mapOf("text" to rule.description))
-    }
-    val results = findings.map { (path, finding) ->
-        val location = mapOf(
-            "artifactLocation" to mapOf("uri" to path, "uriBaseId" to "%SRCROOT%"),
-            "region" to mapOf("startLine" to finding.line, "startColumn" to finding.column),
-        )
-        mapOf(
-            "ruleId" to finding.rule.id,
-            "level" to "error",
-            "message" to mapOf("text" to finding.message),
-            "locations" to listOf(mapOf("physicalLocation" to location)),
-        )
-    }
-    val driver = mapOf("name" to "embarrasdf-gradle-accessors", "rules" to rules)
-    val report = mapOf(
-        "\$schema" to "https://json.schemastore.org/sarif-2.1.0.json",
-        "version" to "2.1.0",
-        "runs" to listOf(mapOf("tool" to mapOf("driver" to driver), "results" to results)),
-    )
-    return JsonOutput.toJson(report)
-}
+private fun AccessorRule.toSarif() = SarifRule(id = id, name = name, description = description)
+
+private fun AccessorFinding.toSarif(path: String) = SarifFinding(
+    rule = rule.toSarif(),
+    message = message,
+    path = path,
+    line = line,
+    column = column,
+)
 
 internal fun Project.registerGradleAccessorsTask(): TaskProvider<GradleAccessorsTask> {
     val target = this

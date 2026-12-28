@@ -30,7 +30,7 @@ one command everywhere:
 | `embarrasdfWarmCaches` | Builds what `embarrasdfTest` needs without running the tests, plus the Android (debug), CLI, desktop and web apps, to fill the Gradle caches for workspace images |
 | `embarrasdfRelease` | Maven Central publishing, the templated README and the GitHub release |
 | `embarrasdfFormat`, `embarrasdfFormatCheck` | ktlint fixes and checks |
-| `embarrasdfStaticAnalysis` | detekt, and the type-safe accessor check |
+| `embarrasdfStaticAnalysis` | detekt, and the type-safe accessor and test fake checks |
 | `embarrasdfWriteLocks` | Rewrites the lockfiles, in a repo that locks dependencies |
 
 Run from the root, a task runs in every project that has it; with a project
@@ -50,6 +50,20 @@ accessor, or if a build with more than one project doesn't enable `TYPESAFE_PROJ
 
 Settings files and plugin classes aren't checked, since Gradle has no accessors there. To run only
 this check, use `embarrasdfGradleAccessors`.
+
+## Test fakes
+
+`embarrasdfStaticAnalysis` also fails if:
+
+- a test source set, such as `commonTest`, `jvmTest` or `test`, declares a class or object named
+  `Fake…`. Move it to a module named `test-fixtures`.
+- a `test-fixtures` module isn't next to a module it supports. It has to depend on its parent, as
+  `:model:test-fixtures` does on `:model`, or on a sibling, as `:graph:test-fixtures` does on
+  `:graph:impl`.
+
+The check goes by name, so it doesn't see fakes called something else or anonymous objects. Tests of
+a fake, such as `FakeClockTest`, and Gradle's own `testFixtures` source sets are fine. To run only
+this check, use `embarrasdfTestFakes`.
 
 ## Shared Gradle configuration
 
