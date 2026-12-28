@@ -36,6 +36,9 @@ one command everywhere:
 Run from the root, a task runs in every project that has it; with a project
 path, such as `:apps:foo:androidApp:embarrasdfTest`, in that project only.
 
+JVM tests run with `LC_ALL=C.UTF-8`, so file names and command arguments outside ASCII work on machines
+without a locale, such as containers and CI runners.
+
 ## Type-safe accessors
 
 `embarrasdfStaticAnalysis` fails if a `build.gradle.kts` uses a string where Gradle generates an
