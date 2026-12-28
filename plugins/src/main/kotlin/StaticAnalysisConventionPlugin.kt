@@ -45,8 +45,9 @@ import org.gradle.kotlin.dsl.withType
  * - `embarrasdfGradleAccessors` is the part of it that checks the module's `build.gradle.kts`: no
  *   project path or dependency coordinate strings, where `projects` and version catalog accessors
  *   do the same.
- * - `embarrasdfTestFakes` is the part of it that checks where fakes are: no `Fake*` class or object in
- *   a test source set, and every `test-fixtures` module next to a module it depends on.
+ * - `embarrasdfTestFakes` is the part of it that checks where fakes are: no `Fake*` class or object,
+ *   or shared `fake*` function, in a test source set, and every `test-fixtures` module next to a module
+ *   it depends on.
  * - `embarrasdfTestDependencies` is the part of it that checks that the module's `build.gradle.kts`
  *   doesn't declare `kotlin("test")` where a convention plugin adds it.
  * - `embarrasdfStaticAnalysisReport` (root project) writes the merged SARIF report to

@@ -59,14 +59,15 @@ this check, use `embarrasdfGradleAccessors`.
 `embarrasdfStaticAnalysis` also fails if:
 
 - a test source set, such as `commonTest`, `jvmTest` or `test`, declares a class or object named
-  `Fake…`. Move it to a module named `test-fixtures`.
+  `Fake…`, or a top-level function named `fake…` that isn't private. Move it to a module named
+  `test-fixtures`.
 - a `test-fixtures` module isn't next to a module it supports. It has to depend on its parent, as
   `:model:test-fixtures` does on `:model`, or on a sibling, as `:graph:test-fixtures` does on
   `:graph:impl`.
 
-The check goes by name, so it doesn't see fakes called something else or anonymous objects. Tests of
-a fake, such as `FakeClockTest`, and Gradle's own `testFixtures` source sets are fine. To run only
-this check, use `embarrasdfTestFakes`.
+The check goes by name, so it doesn't see fakes called something else. Anonymous objects, tests of a
+fake, such as `FakeClockTest`, and Gradle's own `testFixtures` source sets are fine. To run only this
+check, use `embarrasdfTestFakes`.
 
 ## Test dependencies
 

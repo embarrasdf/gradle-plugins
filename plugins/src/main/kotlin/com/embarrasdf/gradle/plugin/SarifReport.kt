@@ -3,6 +3,10 @@ package com.embarrasdf.gradle.plugin
 import groovy.json.JsonOutput
 import java.io.File
 
+/** The schema that detekt's reports name. Its merge task fails if the reports name different ones. */
+private const val DetektSarifSchema =
+    "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
+
 internal data class SarifRule(
     val id: String,
     val name: String,
@@ -43,7 +47,7 @@ internal fun sarifReport(
         )
     }
     val report = mapOf(
-        "\$schema" to "https://json.schemastore.org/sarif-2.1.0.json",
+        "\$schema" to DetektSarifSchema,
         "version" to "2.1.0",
         "runs" to listOf(mapOf("tool" to mapOf("driver" to driver), "results" to results)),
     )
