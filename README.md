@@ -30,7 +30,7 @@ one command everywhere:
 | `embarrasdfWarmCaches` | Builds what `embarrasdfTest` needs without running the tests, plus the Android (debug), CLI, desktop and web apps, to fill the Gradle caches for workspace images |
 | `embarrasdfRelease` | Maven Central publishing, the templated README and the GitHub release |
 | `embarrasdfFormat`, `embarrasdfFormatCheck` | ktlint fixes and checks |
-| `embarrasdfStaticAnalysis` | detekt, and the type-safe accessor and test fake checks |
+| `embarrasdfStaticAnalysis` | detekt, and the type-safe accessor, test fake and test dependency checks |
 | `embarrasdfWriteLocks` | Rewrites the lockfiles, in a repo that locks dependencies |
 
 Run from the root, a task runs in every project that has it; with a project
@@ -65,6 +65,20 @@ this check, use `embarrasdfGradleAccessors`.
 The check goes by name, so it doesn't see fakes called something else. Anonymous objects, tests of a
 fake, such as `FakeClockTest`, and Gradle's own `testFixtures` source sets are fine. To run only this
 check, use `embarrasdfTestFakes`.
+
+## Test dependencies
+
+The convention plugins add `kotlin("test")`, so `embarrasdfStaticAnalysis` also fails if a
+`build.gradle.kts` repeats it:
+
+| In a module that uses | The plugin that adds it | Don't declare it in |
+| --- | --- | --- |
+| Kotlin Multiplatform | `kotlin.multiplatform.library`, through `libraryTargets()`, or `cli.application`, through `cliAppTarget()` | `commonTest`, and source sets that depend on it |
+| `com.android.library` | `android.library` | `testImplementation`, `androidTestImplementation` |
+
+A module that applies the Kotlin or Android plugin directly fails too. Apply the convention plugin
+instead. The other convention plugins, such as `jvm.library` and `desktop.application`, don't add
+it, so their modules declare it themselves. To run only this check, use `embarrasdfTestDependencies`.
 
 ## Shared Gradle configuration
 
