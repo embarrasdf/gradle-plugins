@@ -28,8 +28,24 @@ class TestFakesTest {
         assertFakes("class FakeClockTest { val clock = FakeClock() }")
         assertFakes("class Faker")
         assertFakes("class NotFakeClock")
-        assertFakes("fun fakeRule() = FakeClock::class to FakeClock()")
+        assertFakes("val clocks = FakeClock::class to FakeClock()")
         assertFakes("val clock = object : Clock { }")
+    }
+
+    @Test
+    fun `finds functions that other files can call`() {
+        assertFakes("fun fakeRule(iri: String = \"a\") = Rule(iri)", "fakeRule")
+        assertFakes("private class A\ninternal suspend fun <T> List<T>.fakeRule(): Rule { }", "fakeRule")
+        assertFakes("class A { fun a() { } }\nfun fakeRule() = Rule()", "fakeRule")
+    }
+
+    @Test
+    fun `ignores functions of one file and other names`() {
+        assertFakes("private fun fakeRule() = Rule()")
+        assertFakes("private inline fun fakeRule() = Rule()")
+        assertFakes("class RuleTest { fun fakeRule() = Rule() }")
+        assertFakes("fun faked() = Rule()\nfun rule() = fakeRule()\nval rule = fakeRule()")
+        assertFakes("fun interface Clock { fun fakeTime(): Long }")
     }
 
     @Test

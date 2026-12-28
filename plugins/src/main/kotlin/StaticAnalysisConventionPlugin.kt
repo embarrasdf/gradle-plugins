@@ -41,8 +41,9 @@ import org.gradle.kotlin.dsl.withType
  * - `embarrasdfGradleAccessors` is the part of it that checks the module's `build.gradle.kts`: no
  *   project path or dependency coordinate strings, where `projects` and version catalog accessors
  *   do the same.
- * - `embarrasdfTestFakes` is the part of it that checks where fakes are: no `Fake*` class or object in
- *   a test source set, and every `test-fixtures` module next to a module it depends on.
+ * - `embarrasdfTestFakes` is the part of it that checks where fakes are: no `Fake*` class or object,
+ *   or shared `fake*` function, in a test source set, and every `test-fixtures` module next to a module
+ *   it depends on.
  * - `embarrasdfStaticAnalysisReport` (root project) writes the merged SARIF report to
  *   `build/reports/detekt/static-analysis.sarif`. It runs after the analysis.
  *
