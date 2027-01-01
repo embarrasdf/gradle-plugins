@@ -154,6 +154,10 @@ gradlePlugin {
             id = "com.embarrasdf.gradle.plugin.static.analysis"
             implementationClass = "StaticAnalysisConventionPlugin"
         }
+        register("staticAnalysisRules") {
+            id = "com.embarrasdf.gradle.plugin.static.analysis.rules"
+            implementationClass = "StaticAnalysisRulesConventionPlugin"
+        }
         register("webApplication") {
             id = "com.embarrasdf.gradle.plugin.web.application"
             implementationClass = "WebApplicationConventionPlugin"
