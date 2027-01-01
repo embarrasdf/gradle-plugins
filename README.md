@@ -83,6 +83,22 @@ A module that applies the Kotlin or Android plugin directly fails too. Apply the
 instead. The other convention plugins, such as `jvm.library` and `desktop.application`, don't add
 it, so their modules declare it themselves. To run only this check, use `embarrasdfTestDependencies`.
 
+## A repo's own rules
+
+Rules that only one repo needs live in a module of that repo, and run in all its other modules as part
+of `embarrasdfStaticAnalysis`. Apply the plugin to that module, which then needs no other build
+configuration:
+
+```kotlin
+plugins {
+    alias(libs.plugins.embarrasdf.static.analysis.rules)
+}
+```
+
+It adds detekt's API at the version these plugins run, so only the rules themselves depend on detekt.
+Register them in a `dev.detekt.api.RuleSetProvider` service file, and turn each one on in
+`src/main/resources/config/config.yml`. Put a rule that any repo could use here instead.
+
 ## Shared Gradle configuration
 
 Gradle reads `gradle.properties` and `gradle/gradle-daemon-jvm.properties` before it loads any
