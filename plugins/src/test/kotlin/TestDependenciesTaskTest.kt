@@ -107,13 +107,19 @@ class TestDependenciesTaskTest {
     }
 
     @Test
-    fun `allows it in modules whose convention plugin doesn't add it`() {
+    fun `fails when a JVM library repeats it`() {
         writeBuildFile(
             listOf("com.embarrasdf.gradle.plugin.jvm.library"),
             """dependencies { testImplementation(kotlin("test")) }""",
         )
-        assertEquals(TaskOutcome.SUCCESS, runner(TaskName).build().task(":$TaskName")?.outcome)
 
+        val output = runner(TaskName).buildAndFail().output
+
+        assertTrue("from testImplementation. The jvm.library convention plugin adds it" in output, output)
+    }
+
+    @Test
+    fun `allows it in modules whose convention plugin doesn't add it`() {
         writeBuildFile(
             listOf("com.embarrasdf.gradle.plugin.desktop.application"),
             """

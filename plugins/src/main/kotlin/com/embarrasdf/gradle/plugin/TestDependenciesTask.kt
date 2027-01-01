@@ -108,6 +108,8 @@ internal fun Project.registerTestDependenciesTask(): TaskProvider<TestDependenci
                 if (target.pluginManager.hasPlugin(MultiplatformPlugin)) {
                     "libraryTargets() in the kotlin.multiplatform.library convention plugin adds it, and so does " +
                         "cliAppTarget() in cli.application"
+                } else if (target.pluginManager.hasPlugin(JvmLibraryPlugin)) {
+                    "The jvm.library convention plugin adds it"
                 } else {
                     "The android.library convention plugin adds it"
                 }
@@ -120,7 +122,7 @@ internal fun Project.registerTestDependenciesTask(): TaskProvider<TestDependenci
 
 /**
  * The libraries that this kind of project gets from a convention plugin, whether or not it applies
- * that plugin. Other kinds, such as jvm.library, have none, so they declare their own.
+ * that plugin. Other kinds, such as desktop.application, have none, so they declare their own.
  */
 private fun Project.testLibrariesFromConventions(): Map<String, Set<String>> = when {
     pluginManager.hasPlugin(MultiplatformPlugin) -> if (isAppWithoutTestLibraries()) {
@@ -135,6 +137,7 @@ private fun Project.testLibrariesFromConventions(): Map<String, Set<String>> = w
         "testImplementation" to setOf("test", "test-junit"),
         "androidTestImplementation" to setOf("test"),
     )
+    pluginManager.hasPlugin(JvmLibraryPlugin) -> mapOf("testImplementation" to setOf("test"))
     else -> emptyMap()
 }
 
@@ -158,3 +161,4 @@ private fun Project.kotlinTestAccessors(): Map<String, String> =
 
 private const val MultiplatformPlugin = "org.jetbrains.kotlin.multiplatform"
 private const val ConventionPluginPrefix = "com.embarrasdf.gradle.plugin"
+private const val JvmLibraryPlugin = "$ConventionPluginPrefix.jvm.library"

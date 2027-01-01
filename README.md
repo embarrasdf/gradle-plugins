@@ -78,10 +78,12 @@ The convention plugins add `kotlin("test")`, so `embarrasdfStaticAnalysis` also 
 | --- | --- | --- |
 | Kotlin Multiplatform | `kotlin.multiplatform.library`, through `libraryTargets()`, or `cli.application`, through `cliAppTarget()` | `commonTest`, and source sets that depend on it |
 | `com.android.library` | `android.library` | `testImplementation`, `androidTestImplementation` |
+| `jvm.library` | `jvm.library`, which `static.analysis.rules` applies | `testImplementation` |
 
-A module that applies the Kotlin or Android plugin directly fails too. Apply the convention plugin
-instead. The other convention plugins, such as `jvm.library` and `desktop.application`, don't add
-it, so their modules declare it themselves. To run only this check, use `embarrasdfTestDependencies`.
+A module that applies the Kotlin Multiplatform or Android library plugin directly fails too. Apply
+the convention plugin instead. The other convention plugins, such as `desktop.application`, don't
+add it, so their modules declare it themselves. To run only this check, use
+`embarrasdfTestDependencies`.
 
 ## A repo's own rules
 
