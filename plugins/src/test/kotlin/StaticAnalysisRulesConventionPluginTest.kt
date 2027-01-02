@@ -88,6 +88,7 @@ class StaticAnalysisRulesConventionPluginTest {
             ":rules compileOnly detekt-api",
             ":rules testImplementation detekt-api",
             ":rules testImplementation detekt-test",
+            ":rules testImplementation kotlin-test",
         )
         assertTrue(declared.containsAll(expected), declared.toString())
     }
