@@ -88,7 +88,7 @@ class TestDependenciesTaskTest {
 
         val output = runner(TaskName).buildAndFail().output
 
-        assertTrue("libraryTargets() in the kotlin.multiplatform.library convention plugin adds it" in output, output)
+        assertTrue("The kotlin.multiplatform.library convention plugin adds it" in output, output)
     }
 
     @Test

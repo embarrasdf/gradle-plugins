@@ -106,8 +106,7 @@ internal fun Project.registerTestDependenciesTask(): TaskProvider<TestDependenci
         conventionPlugins.set(
             provider {
                 if (target.pluginManager.hasPlugin(MultiplatformPlugin)) {
-                    "libraryTargets() in the kotlin.multiplatform.library convention plugin adds it, and so does " +
-                        "cliAppTarget() in cli.application"
+                    "The kotlin.multiplatform.library convention plugin adds it, and so does cli.application"
                 } else if (target.pluginManager.hasPlugin(JvmLibraryPlugin)) {
                     "The jvm.library convention plugin adds it"
                 } else {

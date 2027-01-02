@@ -76,7 +76,7 @@ The convention plugins add `kotlin("test")`, so `embarrasdfStaticAnalysis` also 
 
 | In a module that uses | The plugin that adds it | Don't declare it in |
 | --- | --- | --- |
-| Kotlin Multiplatform | `kotlin.multiplatform.library`, through `libraryTargets()`, or `cli.application`, through `cliAppTarget()` | `commonTest`, and source sets that depend on it |
+| Kotlin Multiplatform | `kotlin.multiplatform.library` or `cli.application` | `commonTest`, and source sets that depend on it |
 | `com.android.library` | `android.library` | `testImplementation`, `androidTestImplementation` |
 | `jvm.library` | `jvm.library`, which `static.analysis.rules` applies | `testImplementation` |
 

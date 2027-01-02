@@ -1,7 +1,7 @@
 import com.embarrasdf.gradle.plugin.NativeHostTarget
 import com.embarrasdf.gradle.plugin.addToWarmCachesTask
 import com.embarrasdf.gradle.plugin.configureKotlin
-import com.embarrasdf.gradle.plugin.registerTestTasks
+import com.embarrasdf.gradle.plugin.configureTests
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.tasks.Copy
@@ -33,7 +33,7 @@ class CliApplicationConventionPlugin : Plugin<Project> {
             apply("com.embarrasdf.gradle.plugin.static.analysis")
         }
         configureKotlin()
-        registerTestTasks()
+        configureTests()
         addToWarmCachesTask(NativeHostTarget.current().linkReleaseTaskName)
     }
 }
@@ -61,14 +61,6 @@ fun Project.cliAppTarget(
         compilerOptions {
             optIn.add("kotlin.time.ExperimentalTime")
             optIn.add("kotlinx.cinterop.ExperimentalForeignApi")
-        }
-
-        sourceSets {
-            commonTest {
-                dependencies {
-                    implementation(kotlin("test"))
-                }
-            }
         }
     }
 
